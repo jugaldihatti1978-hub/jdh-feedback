@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Garments Shop Feedback</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .star {
+      font-size: 2rem;
+      cursor: pointer;
+      color: gray;
+      transition: color 0.2s;
+    }
+    .star.hover,
+    .star.selected {
+      color: gold;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 font-sans">
+  <div class="max-w-3xl mx-auto bg-white p-8 mt-10 shadow-xl rounded-2xl">
+    
+    <!-- Shop Header -->
+    <h1 class="text-2xl font-bold text-center mb-2">🧵 Garments Shop Feedback</h1>
+    <p class="text-center text-gray-600 mb-6">We value your feedback to improve our services</p>
+    
+    <!-- Feedback Form -->
+    <form id="feedbackForm" class="space-y-6">
+      <input type="text" name="name" placeholder="Your Name (Optional)" class="w-full border rounded-lg p-2">
+      <input type="text" name="contact" placeholder="Phone / Email (Optional)" class="w-full border rounded-lg p-2">
+
+      <!-- Ratings Section -->
+      <div>
+        <h2 class="text-lg font-semibold mb-3">Rate Your Experience</h2>
+        <div class="mb-3">
+          <label>Product Variety</label>
+          <div class="rating" data-name="variety"></div>
+        </div>
+        <div class="mb-3">
+          <label>Product Quality</label>
+          <div class="rating" data-name="quality"></div>
+        </div>
+        <div class="mb-3">
+          <label>Price & Value</label>
+          <div class="rating" data-name="price"></div>
+        </div>
+        <div class="mb-3">
+          <label>Staff Behaviour</label>
+          <div class="rating" data-name="staff"></div>
+        </div>
+        <div class="mb-3">
+          <label>Store Ambience</label>
+          <div class="rating" data-name="ambience"></div>
+        </div>
+      </div>
+
+      <!-- Feedback Text -->
+      <textarea name="like" placeholder="What did you like most?" class="w-full border rounded-lg p-2" rows="3"></textarea>
+      <textarea name="improve" placeholder="What can we improve?" class="w-full border rounded-lg p-2" rows="3"></textarea>
+
+      <!-- Recommendation -->
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Would you recommend us?</label>
+        <select name="recommend" class="w-full border rounded-lg p-2">
+          <option value="" disabled selected>-- Select an option --</option>
+          <option>Definitely</option>
+          <option>Maybe</option>
+          <option>No</option>
+        </select>
+      </div>
+
+      <!-- Shop Again -->
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Would you shop with us again?</label>
+        <select name="again" class="w-full border rounded-lg p-2">
+          <option value="" disabled selected>-- Select an option --</option>
+          <option>Yes</option>
+          <option>Maybe</option>
+          <option>No</option>
+        </select>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700">
+        Submit Feedback
+      </button>
+    </form>
+
+    <!-- Thank You -->
+    <div id="thankYou" class="hidden text-center mt-6 p-4 bg-green-100 rounded-lg">
+      <h2 class="text-xl font-bold text-green-700">✅ Thank you for your feedback!</h2>
+      <p class="text-gray-600">Your response has been recorded.</p>
+    </div>
+  </div>
+
+<script>
+  const scriptURL = "https://script.google.com/macros/s/AKfycbxxkInrcS5E1kov9Z6YQ48QVdWpMzCrPNNH-DyKlsVM20V8e8QDTfkx7_8lvb2IAqV8Qg/exec"; // 🔗 Replace with your Web App URL
+
+  // ⭐ Create star rating widgets
+  document.querySelectorAll('.rating').forEach(ratingDiv => {
+    for (let i = 1; i <= 5; i++) {
+      let span = document.createElement('span');
+      span.innerText = '★';
+      span.classList.add('star');
+      span.dataset.value = i;
+
+      // Hover effect
+      span.addEventListener('mouseover', () => {
+        highlightStars(ratingDiv, i);
+      });
+      span.addEventListener('mouseout', () => {
+        resetStars(ratingDiv);
+      });
+
+      // Click to select
+      span.addEventListener('click', () => {
+        ratingDiv.dataset.rating = i;
+        persistStars(ratingDiv, i);
+      });
+
+      ratingDiv.appendChild(span);
+    }
+  });
+
+  function highlightStars(ratingDiv, count) {
+    ratingDiv.querySelectorAll('.star').forEach((star, index) => {
+      star.classList.toggle('hover', index < count);
+    });
+  }
+
+  function resetStars(ratingDiv) {
+    ratingDiv.querySelectorAll('.star').forEach(star => {
+      star.classList.remove('hover');
+    });
+  }
+
+  function persistStars(ratingDiv, count) {
+    ratingDiv.querySelectorAll('.star').forEach((star, index) => {
+      star.classList.toggle('selected', index < count);
+    });
+  }
+
+  // ✅ Handle form submission
+  document.getElementById('feedbackForm').addEventListener('submit', e => {
+    e.preventDefault();
+
+    let formData = {
+      name: e.target.name.value,
+      contact: e.target.contact.value,
+      variety: document.querySelector('[data-name="variety"]').dataset.rating || "",
+      quality: document.querySelector('[data-name="quality"]').dataset.rating || "",
+      price: document.querySelector('[data-name="price"]').dataset.rating || "",
+      staff: document.querySelector('[data-name="staff"]').dataset.rating || "",
+      ambience: document.querySelector('[data-name="ambience"]').dataset.rating || "",
+      like: e.target.like.value,
+      improve: e.target.improve.value,
+      recommend: e.target.recommend.value,
+      again: e.target.again.value
+    };
+
+    fetch(scriptURL, {
+      method: 'POST',
+      body: JSON.stringify(formData)
+    })
+    .then(res => {
+      document.getElementById('feedbackForm').classList.add('hidden');
+      document.getElementById('thankYou').classList.remove('hidden');
+    })
+    .catch(err => alert("Error: " + err));
+  });
+</script>
+</body>
+</html>
